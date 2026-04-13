@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Emergency SOS | Register</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- ✅ FIXED Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", sans-serif;
+      background: radial-gradient(circle at top left, #1e293b, #020617);
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .box {
+      width: 340px;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 28px 24px;
+      border-radius: 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.8);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      backdrop-filter: blur(16px);
+    }
+
+    h2 {
+      text-align: center;
+      color: #f97373;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 18px;
+    }
+
+    label {
+      font-size: 13px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px;
+      margin-bottom: 12px;
+      border-radius: 9px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: white;
+    }
+
+    button {
+      width: 100%;
+      padding: 11px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: white;
+    }
+
+    .success {
+      color: #a3e635;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ✅ ADDED ERROR STYLE */
+    .error {
+      color: #f87171;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .back-link a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h2>Create Account</h2>
+    <p class="subtitle">Set up your Emergency SOS account</p>
+
+    <!-- ✅ FIXED label -->
+    <label for="newUser">Username</label>
+    <input type="text" id="newUser" placeholder="Choose a username">
+
+    <label for="newPass">Password</label>
+    <input type="password" id="newPass" placeholder="Choose a password">
+
+    <button id="registerBtn">Create Account</button>
+
+    <div id="statusBox"></div>
+
+    <div class="back-link">
+      <a href="login.html">← Back to Login</a>
+    </div>
+  </div>
+
+  <script>
+    function register() {
+      const user = document.getElementById("newUser").value.trim();
+      const pass = document.getElementById("newPass").value.trim();
+      const statusBox = document.getElementById("statusBox");
+
+      statusBox.textContent = "";
+
+      if (!user || !pass) {
+        statusBox.textContent = "Please fill all fields.";
+        statusBox.className = "error";
+        return;
+      }
+
+      if (pass.length < 4) {
+        statusBox.textContent = "Password must be at least 4 characters.";
+        statusBox.className = "error";
+        return;
+      }
+
+      // ✅ OPTIONAL: prevent duplicate user
+      const existingUser = localStorage.getItem("username");
+      if (user === existingUser) {
+        statusBox.textContent = "Username already exists!";
+        statusBox.className = "error";
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+// check already user iruka
+const exists = users.find(u => u.username === user);
+if (exists) {
+  statusBox.textContent = "Username already exists ❌";
+  statusBox.className = "error";
+  return;
+}
+
+// add new user
+users.push({ username: user, password: pass });
+
+// save back
+localStorage.setItem("users", JSON.stringify(users));
+
+statusBox.textContent = "Account created successfully! ✅";
+statusBox.className = "success";
+
+setTimeout(() => {
+  window.location.href = "login.html";
+}, 1200);
+
+      statusBox.textContent = "Account created successfully! ✅";
+      statusBox.className = "success";
+
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1200);
+    }
+
+    document.getElementById("registerBtn").addEventListener("click", register);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") register();
+    });
+  </script>
+
+</body>
+</html>

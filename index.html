@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency SOS Alert System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #020617;
+      --bg-secondary: #0f172a;
+      --card-bg: rgba(15, 23, 42, 0.7);
+      --border-color: rgba(51, 65, 85, 0.5);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-red: #ef4444;
+      --accent-red-hover: #dc2626;
+      --accent-blue: #3b82f6;
+      --accent-blue-hover: #2563eb;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --shadow-glow: rgba(239, 68, 68, 0.3);
+      --glass-border: rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background decorative blobs */
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: -1;
+      opacity: 0.5;
+      animation: float 10s infinite alternate linear;
+    }
+
+    .blob-1 {
+      top: -10%; left: -10%;
+      width: 400px; height: 400px;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .blob-2 {
+      bottom: -10%; right: -10%;
+      width: 500px; height: 500px;
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-40px) scale(1.05); }
+    }
+
+    /* Main Container */
+    .app-container {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                  0 0 0 1px var(--glass-border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      overflow: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Columns */
+    .section {
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .section:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 10%;
+      height: 80%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border-color), transparent);
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .section-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .text-red { color: var(--accent-red); }
+    .text-blue { color: var(--accent-blue); }
+    .text-amber { color: var(--accent-amber); }
+
+    .section-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* SOS Button area */
+    .sos-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    .btn-sos {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-red), #991b1b);
+      color: white;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7),
+                  inset 0 0 20px rgba(255, 255, 255, 0.3);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-sos.pulsing {
+      animation: pulse-red 2s infinite cubic-bezier(0.66, 0, 0, 1);
+    }
+
+    .btn-sos:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4),
+                  inset 0 0 20px rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-sos:active {
+      transform: scale(0.95);
+    }
+
+    .btn-sos span.sub {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    @keyframes pulse-red {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 30px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 15px;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .form-input::placeholder {
+      color: rgba(148, 163, 184, 0.5);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      color: white;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-success {
+      background: var(--accent-green);
+      margin-top: 8px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-success:hover {
+      filter: brightness(1.1);
+    }
+
+    /* Contact Info Card */
+    .contact-card {
+      margin-top: 16px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+    }
+
+    .contact-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+    }
+
+    .contact-details h4 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+    .contact-details p {
+      margin: 2px 0 0 0;
+      font-size: 13px;
+      color: var(--accent-green);
+    }
+
+    /* Location Feed */
+    .location-box {
+      flex: 1;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      max-height: 250px;
+      overflow-y: auto;
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Custom Scrollbar */
+    .location-box::-webkit-scrollbar { width: 6px; }
+    .location-box::-webkit-scrollbar-track { background: transparent; }
+    .location-box::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+    .location-empty {
+      color: var(--text-muted);
+      text-align: center;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-group h5 {
+      font-size: 13px;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 4px;
+    }
+
+    .location-link {
+      color: var(--accent-blue);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.05);
+      transition: background 0.2s;
+      word-break: break-all;
+    }
+
+    .location-link:hover {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--bg-secondary);
+      color: var(--text-main);
+      padding: 16px 20px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      border-left: 4px solid var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateX(120%);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      min-width: 300px;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.error { border-color: var(--accent-red); }
+    .toast.success { border-color: var(--accent-green); }
+
+    .toast-icon { font-size: 20px; }
+    
+    .toast-content h4 { margin: 0; font-size: 15px; }
+    .toast-content p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    /* Loader */
+    .loader {
+      border: 3px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      border-top: 3px solid white;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .app-container {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin-top: 20px;
+      }
+      .section:not(:last-child)::after {
+        right: 10%; bottom: 0; top: auto;
+        width: 80%; height: 1px;
+        background: linear-gradient(to right, transparent, var(--border-color), transparent);
+      }
+      .btn-sos {
+        width: 140px; height: 140px; font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+<script>
+if (localStorage.getItem("isLoggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+</script>
+
+  <!-- Decorative Background -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+<!-- LOGOUT BUTTON -->
+<button id="btnLogout" style="
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 10px 16px;
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+">
+  Logout
+</button>
+
+  <div class="app-container">
+
+    <!-- LEFT: SOS TRIGGER -->
+    <div class="section left-col">
+      <div class="section-header">
+        <span class="section-icon">🚨</span>
+        <h2 class="section-title text-red">Emergency SOS</h2>
+        <p class="section-desc">Instantly dispatch your precise GPS location, nearby hospitals, and police to your emergency contact.</p>
+      </div>
+
+      <div class="sos-area">
+        <button id="btnSos" class="btn-sos pulsing" aria-label="Send Emergency SOS">
+          SOS
+          <span class="sub">Hold to Send</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MIDDLE: CONFIGURATION -->
+    <div class="section middle-col">
+      <div class="section-header">
+        <span class="section-icon">🛡️</span>
+        <h2 class="section-title text-blue">Trusted Contact</h2>
+        <p class="section-desc">Designate someone to receive your emergency SMS alerts.</p>
+      </div>
+
+      <div class="form-container">
+        <div class="form-group">
+          <label class="form-label">Contact Name (Optional)</label>
+          <input type="text" id="contactName" class="form-input" placeholder="e.g. John Doe">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mobile Number (Required)</label>
+          <input type="tel" id="mobileNumber" class="form-input" placeholder="+1 234 567 8900">
+        </div>
+
+        <button id="btnSaveContact" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+          Save Contact
+        </button>
+
+        <div id="contactCard" class="contact-card">
+          <div class="contact-avatar" id="contactInitials">?</div>
+          <div class="contact-details">
+            <h4 id="displayContactName">No Contact</h4>
+            <p id="displayContactNumber">Please save a number</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: INTELLIGENCE -->
+    <div class="section right-col">
+      <div class="section-header">
+        <span class="section-icon">📡</span>
+        <h2 class="section-title text-amber">Live Intelligence</h2>
+        <p class="section-desc">Your real-time coordinates and nearby emergency services.</p>
+      </div>
+
+      <div class="location-box" id="locationDetails">
+        <div class="location-empty">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span>Waiting for location data...</span>
+        </div>
+      </div>
+
+      <button id="btnCopyLinks" class="btn btn-success">
+        <div class="loader" id="copyLoader"></div>
+        <svg id="copyIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <span id="copyText">Copy Alert Data</span>
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Audio preload -->
+  <audio id="alertSound" src="https://www.soundjay.com/button/beep-07.wav" preload="auto"></audio>
+
+  <script>
+  // 🔐 LOGIN CHECK
+if (localStorage.getItem("isLoggedIn") !== "true") {
+  window.location.href = "login.html";
+}
+  // 👇 LOGOUT CODE HERE
+document.addEventListener("DOMContentLoaded", function () {
+  const logoutBtn = document.getElementById("btnLogout");
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", function () {
+      localStorage.removeItem("isLoggedIn");
+      window.location.href = "login.html";
+    });
+  }
+});
+    /**
+     * Emergency SOS System
+     * Professional Object-Oriented Implementation
+     */
+    class EmergencySystem {
+      constructor() {
+        // DOM Elements
+        this.els = {
+          contactName: document.getElementById('contactName'),
+          mobileNumber: document.getElementById('mobileNumber'),
+          btnSave: document.getElementById('btnSaveContact'),
+          contactCard: document.getElementById('contactCard'),
+          displayContactName: document.getElementById('displayContactName'),
+          displayContactNumber: document.getElementById('displayContactNumber'),
+          contactInitials: document.getElementById('contactInitials'),
+          
+          btnSos: document.getElementById('btnSos'),
+          locationDetails: document.getElementById('locationDetails'),
+          
+          btnCopy: document.getElementById('btnCopyLinks'),
+          copyText: document.getElementById('copyText'),
+          copyIcon: document.getElementById('copyIcon'),
+          copyLoader: document.getElementById('copyLoader'),
+          
+          toastContainer: document.getElementById('toastContainer'),
+          audio: document.getElementById('alertSound')
+        };
+
+        this.contact = null;
+        this.currentLocation = null;
+        this.isLocating = false;
+
+        this.init();
+      }
+
+      init() {
+        this.loadContact();
+        this.attachEventListeners();
+      }
+
+      attachEventListeners() {
+        this.els.btnSave.addEventListener('click', () => this.saveContact());
+        this.els.btnSos.addEventListener('click', () => this.triggerSOS());
+        this.els.btnCopy.addEventListener('click', () => this.copyLinks());
+      }
+
+      // --- Contact Management ---
+
+      loadContact() {
+        try {
+          const stored = localStorage.getItem('emergencyContact_v2');
+          if (stored) {
+            this.contact = JSON.parse(stored);
+            this.els.contactName.value = this.contact.name || '';
+            this.els.mobileNumber.value = this.contact.number || '';
+            this.updateContactUI();
+          }
+        } catch (e) {
+          console.error("Failed to load contact", e);
+        }
+      }
+
+      saveContact() {
+        const name = this.els.contactName.value.trim();
+        const number = this.els.mobileNumber.value.trim();
+
+        if (!number) {
+          this.showToast('Please enter a valid mobile number', 'error');
+          this.els.mobileNumber.focus();
+          return;
+        }
+
+        this.contact = { 
+          name: name || "Emergency Contact", 
+          number: number 
+        };
+
+        localStorage.setItem('emergencyContact_v2', JSON.stringify(this.contact));
+        this.updateContactUI();
+        this.showToast('Emergency contact securely saved', 'success');
+      }
+
+      updateContactUI() {
+        if (!this.contact) return;
+        
+        this.els.displayContactName.textContent = this.contact.name;
+        this.els.displayContactNumber.textContent = this.contact.number;
+        
+        // Fix initials
+        const initial = this.contact.name !== "Emergency Contact" && this.contact.name.length > 0 
+                      ? this.contact.name.charAt(0).toUpperCase() 
+                      : '#';
+        this.els.contactInitials.textContent = initial;
+        
+        this.els.contactCard.classList.add('visible');
+      }
+
+      // --- Location & Links ---
+
+     generateLinks(lat, lon) {
+  return {
+    userLoc: `https://maps.google.com/?q=${lat},${lon}`,
+    hospitals: `https://maps.google.com/?q=hospitals+near+${lat},${lon}`,
+    police: `https://maps.google.com/?q=police+station+near+${lat},${lon}`
+  };
+}
+
+      formatLocationHTML(links) {
+        return `
+          <div class="link-group">
+            <h5>📍 Your Location</h5>
+            <a href="${links.userLoc}" target="_blank" class="location-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              View on Maps
+            </a>
+          </div>
+          <div class="link-group">
+            <h5>🏥 Emergency Services</h5>
+            <a href="${links.hospitals}" target="_blank" class="location-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              Nearby Hospitals
+            </a>
+            <a href="${links.police}" target="_blank" class="location-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Nearby Police Stations
+            </a>
+          </div>
+        `;
+      }
+
+      formatSMSText(links) {
+  return `🚨 EMERGENCY SOS 🚨
+
+I need help immediately!
+
+📍 My Live Location:
+${links.userLoc}`;
+}
+
+      // --- Core Actions ---
+
+      async triggerSOS() {
+        if (!this.contact || !this.contact.number) {
+          this.showToast('Please configure an emergency contact first', 'error');
+          return;
+        }
+
+        // Play alert sound
+        try { this.els.audio.play(); } catch(e) {}
+
+        this.els.btnSos.classList.remove('pulsing');
+        this.els.btnSos.innerHTML = `<div class="loader" style="display:block; width:30px; height:30px; border-width:4px;"></div><span class="sub" style="margin-top:10px">Locating...</span>`;
+
+        try {
+          const pos = await this.getCurrentPosition();
+
+const lat = pos.coords.latitude;
+const lon = pos.coords.longitude;
+
+this.currentLocation = { lat, lon };
+
+          const links = this.generateLinks(lat, lon);
+          
+          // Update UI
+          this.els.locationDetails.innerHTML = this.formatLocationHTML(links);
+          
+          // Reset Button
+          this.els.btnSos.classList.add('pulsing');
+          this.els.btnSos.innerHTML = `SOS<span class="sub">Hold to Send</span>`;
+
+          // Prepare SMS Intent
+          const smsText = encodeURIComponent(this.formatSMSText(links));
+          
+          // Note for iOS vs Android SMS URI formats
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+          const separator = isIOS ? '&' : '?';
+          
+          await fetch("http://localhost:3000/send-sms", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    to: this.contact.number,
+    lat: lat,
+    lon: lon
+  })
+});
+
+this.showToast('SMS sent successfully', 'success');
+          
+          this.showToast('Alert dispatched securely', 'success');
+
+        } catch (error) {
+          this.handleLocationError(error);
+          this.els.btnSos.classList.add('pulsing');
+          this.els.btnSos.innerHTML = `SOS<span class="sub">Failed</span>`;
+        }
+      }
+
+      async copyLinks() {
+        if (this.isLocating) return;
+
+        // UI Feedback
+        this.isLocating = true;
+        this.els.copyIcon.style.display = 'none';
+        this.els.copyLoader.style.display = 'block';
+        this.els.copyText.textContent = 'Acquiring GPS...';
+
+        try {
+          let pos;
+          if (this.currentLocation) {
+            pos = { coords: { latitude: this.currentLocation.lat, longitude: this.currentLocation.lon } };
+          } else {
+            pos = await this.getCurrentPosition();
+          }
+
+          const links = this.generateLinks(pos.coords.latitude, pos.coords.longitude);
+          const text = this.formatSMSText(links);
+
+          await navigator.clipboard.writeText(text);
+          this.showToast('Intelligence copied to clipboard!', 'success');
+
+        } catch (error) {
+          if (error.name === 'NotAllowedError' || error.name === 'ClipboardError') {
+             this.showToast('Clipboard access denied.', 'error');
+          } else {
+             this.handleLocationError(error);
+          }
+        } finally {
+          this.isLocating = false;
+          this.els.copyIcon.style.display = 'block';
+          this.els.copyLoader.style.display = 'none';
+          this.els.copyText.textContent = 'Copy Alert Data';
+        }
+      }
+
+      // --- Utilities ---
+
+      getCurrentPosition() {
+        return new Promise((resolve, reject) => {
+          if (!navigator.geolocation) {
+            reject({ message: 'Geolocation is not supported by this browser.' });
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+          });
+        });
+      }
+
+      handleLocationError(error) {
+        let msg = "Location access failed.";
+        if (error.code === 1) msg = "Location permission denied by user.";
+        if (error.code === 2) msg = "Network or GPS signal unavailable.";
+        if (error.code === 3) msg = "Location request timed out. Try again.";
+        if (error.message) msg = error.message;
+
+        this.showToast(msg, 'error');
+        this.els.locationDetails.innerHTML = `
+          <div class="location-empty text-red" style="color:var(--accent-red)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span>${msg}</span>
+          </div>
+        `;
+      }
+
+      showToast(message, type = 'success') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        const icon = type === 'success' ? '✅' : '⚠️';
+        const title = type === 'success' ? 'System Updated' : 'Alert';
+
+        toast.innerHTML = `
+          <div class="toast-icon">${icon}</div>
+          <div class="toast-content">
+            <h4>${title}</h4>
+            <p>${message}</p>
+          </div>
+        `;
+
+        this.els.toastContainer.appendChild(toast);
+        
+        // Trigger reflow
+        void toast.offsetWidth;
+        toast.classList.add('show');
+
+        setTimeout(() => {
+  toast.classList.remove('show');
+  setTimeout(() => toast.remove(), 300);
+}, 4000);
+      }
+    }
+
+    // Boot the system
+    document.addEventListener('DOMContentLoaded', () => {
+      window.EmergencyApp = new EmergencySystem();
+    });
+</script>
+</body>
+</html>

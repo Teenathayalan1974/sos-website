@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reset Password</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(circle at top left, #1e293b, #020617);
+  color: #e5e7eb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.box {
+  width: 360px;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 30px 24px;
+  border-radius: 18px;
+  box-shadow:
+    0 20px 50px rgba(0,0,0,0.85),
+    0 0 0 1px rgba(148,163,184,0.15);
+  border: 1px solid rgba(51,65,85,0.8);
+  backdrop-filter: blur(18px);
+}
+
+h2 {
+  text-align: center;
+  color: #f97373;
+  font-family: "Poppins", sans-serif;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 13px;
+  color: #9ca3af;
+  margin-bottom: 20px;
+}
+
+/* INPUT STYLE SAME AS LOGIN */
+input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid #374151;
+  background: rgba(15,23,42,0.95);
+  color: #f9fafb;
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: #60a5fa;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(37,99,235,0.5);
+}
+
+/* PASSWORD WRAPPER */
+.password-wrapper {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.password-wrapper span {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.password-wrapper span:hover {
+  opacity: 1;
+}
+
+/* BUTTON */
+button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 999px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(135deg, #10b981, #047857);
+  color: white;
+  font-family: "Poppins", sans-serif;
+  margin-top: 5px;
+}
+
+/* MESSAGE */
+.msg {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.success { color: #a3e635; }
+.error { color: #f87171; }
+
+/* BACK LINK */
+.back {
+  text-align: center;
+  margin-top: 14px;
+}
+
+.back a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>Reset Password</h2>
+  <p class="subtitle">Update your account password</p>
+
+  <!-- USERNAME -->
+  <input type="text" id="user" placeholder="Enter username">
+
+  <!-- NEW PASSWORD -->
+  <div class="password-wrapper">
+    <input type="password" id="newPass" placeholder="New password">
+    <span id="toggleNew">
+      👁️
+    </span>
+  </div>
+
+  <!-- CONFIRM PASSWORD -->
+  <div class="password-wrapper">
+    <input type="password" id="confirmPass" placeholder="Confirm password">
+    <span id="toggleConfirm">
+      👁️
+    </span>
+  </div>
+
+  <button onclick="resetPassword()">Reset Password</button>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="back">
+    <a href="login.html">← Back to Login</a>
+  </div>
+</div>
+
+<script>
+function resetPassword() {
+  const user = document.getElementById("user").value.trim();
+  const newPass = document.getElementById("newPass").value.trim();
+  const confirmPass = document.getElementById("confirmPass").value.trim();
+  const msg = document.getElementById("msg");
+
+  msg.textContent = "";
+
+  if (!user || !newPass || !confirmPass) {
+    msg.textContent = "Fill all fields ❌";
+    msg.className = "msg error";
+    return;
+  }
+
+  if (newPass !== confirmPass) {
+    msg.textContent = "Passwords do not match ❌";
+    msg.className = "msg error";
+    return;
+  }
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  const index = users.findIndex(u => u.username === user);
+
+  if (index === -1) {
+    msg.textContent = "User not found ❌";
+    msg.className = "msg error";
+    return;
+  }
+
+  users[index].password = newPass;
+  localStorage.setItem("users", JSON.stringify(users));
+
+  msg.textContent = "Password updated ✅";
+  msg.className = "msg success";
+
+  setTimeout(() => {
+    window.location.href = "login.html";
+  }, 1500);
+}
+
+/* 👁️ TOGGLE */
+document.getElementById("toggleNew").onclick = () => {
+  const input = document.getElementById("newPass");
+  input.type = input.type === "password" ? "text" : "password";
+};
+
+document.getElementById("toggleConfirm").onclick = () => {
+  const input = document.getElementById("confirmPass");
+  input.type = input.type === "password" ? "text" : "password";
+};
+</script>
+
+</body>
+</html>
